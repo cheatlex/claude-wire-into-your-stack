@@ -35,3 +35,16 @@ These limits apply to this server only. Claude's built-in tools, such as `Read`,
 **How the description makes it fire:** It names the task (adding or changing an endpoint or resource) and gives example requests in everyday words. It also rules out questions about existing routes.
 
 **Tested with:** "Let clients delete a user" triggered the skill without naming it. "What does GET /users/:id return when the user is missing?" did not.
+
+## Command: `/review-changes`
+
+**What it does:** Reviews changes against this project's checklist: data access, validation, error format, structure, tests, docs and secrets. It also runs `npm test` and `npm run lint`. It reports problems and does not edit files.
+
+**How to use it:**
+
+- `/review-changes` reviews uncommitted changes.
+- `/review-changes main` reviews everything that differs from `main`. The base is passed in through `$ARGUMENTS`.
+
+**Why it is worth a shortcut:** The same review is useful before every commit and pull request, and a saved prompt checks the same points each time.
+
+**Tested with:** A trial `DELETE` route with planted mistakes. The command found the state kept in the route, the plain-text error, the missing tests and the missing docs. With no changes, it said so and stopped.
