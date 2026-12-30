@@ -20,10 +20,13 @@
 **How access is limited** (server arguments in `.mcp.json`):
 
 - `./docs` is the only allowed directory.
+- `--confine-roots` keeps access inside `./docs` even if a client sends its own folders (MCP roots). Without it, those folders replace `./docs`.
 - `--read-only` removes every tool that writes, edits or deletes.
 - The version is pinned so that an update cannot change this behaviour unnoticed.
 
 **Tested with:** A headless Claude Code run (2.1.358) with these arguments. The only allowed directory was `docs/`, reading `package.json` was denied, and the server offered no write tools.
+
+**Why `--confine-roots` is included:** Claude Code also stayed inside `docs/` without it in a headless run. A test client that sent the project root did not: it could read `package.json`. With the option, the same client was denied.
 
 These limits apply to this server only. Claude's built-in tools, such as `Read`, can still open other project files.
 
