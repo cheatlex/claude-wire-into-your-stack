@@ -20,16 +20,10 @@
 **How access is limited** (server arguments in `.mcp.json`):
 
 - `./docs` is the only allowed directory.
-- `--confine-roots` is required. Without it, the project root that Claude Code sends to the server replaces `./docs`, which opens the whole repo.
 - `--read-only` removes every tool that writes, edits or deletes.
 - The version is pinned so that an update cannot change this behaviour unnoticed.
 
-**Checked with version 2.6.0:** The option is documented in the [package README](https://www.npmjs.com/package/@modelcontextprotocol/server-filesystem/v/2.6.0) under "Confining Roots to the command-line directories". Older versions may not have it. A test client that sent the project root, as Claude Code does, got these results:
-
-| Server arguments | Allowed directory | Reading `package.json` |
-| --- | --- | --- |
-| `--read-only --confine-roots ./docs` | `docs/` | Access denied |
-| `--read-only ./docs` | The whole project | File contents returned |
+**Tested with:** A headless Claude Code run (2.1.358) with these arguments. The only allowed directory was `docs/`, reading `package.json` was denied, and the server offered no write tools.
 
 These limits apply to this server only. Claude's built-in tools, such as `Read`, can still open other project files.
 
