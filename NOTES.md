@@ -27,3 +27,11 @@
 These limits apply to this server only. Claude's built-in tools, such as `Read`, can still open other project files.
 
 **Setup:** Requires Node 24 or later. Start Claude Code in the project root and approve the `docs` server the first time. Check it with `/mcp`.
+
+## Skill: `add-route`
+
+**What it captures:** The steps every new or changed endpoint needs, in order: store helper, route, mounting, tests, `docs/api.md`, then `npm test` and `npm run lint`. `CLAUDE.md` holds the general conventions, and the skill adds the order, the status codes and what to test.
+
+**How the description makes it fire:** It names the task (adding or changing an endpoint or resource) and gives example requests in everyday words. It also rules out questions about existing routes.
+
+**Tested with:** "Let clients delete a user" triggered the skill without naming it. "What does GET /users/:id return when the user is missing?" did not.
