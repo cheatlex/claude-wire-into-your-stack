@@ -24,6 +24,13 @@
 - `--read-only` removes every tool that writes, edits or deletes.
 - The version is pinned so that an update cannot change this behaviour unnoticed.
 
+**Checked with version 2.6.0:** The option is documented in the [package README](https://www.npmjs.com/package/@modelcontextprotocol/server-filesystem/v/2.6.0) under "Confining Roots to the command-line directories". Older versions may not have it. A test client that sent the project root, as Claude Code does, got these results:
+
+| Server arguments | Allowed directory | Reading `package.json` |
+| --- | --- | --- |
+| `--read-only --confine-roots ./docs` | `docs/` | Access denied |
+| `--read-only ./docs` | The whole project | File contents returned |
+
 These limits apply to this server only. Claude's built-in tools, such as `Read`, can still open other project files.
 
 **Setup:** Requires Node 24 or later. Start Claude Code in the project root and approve the `docs` server the first time. Check it with `/mcp`.
