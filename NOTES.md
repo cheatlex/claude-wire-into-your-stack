@@ -48,3 +48,23 @@ These limits apply to this server only. Claude's built-in tools, such as `Read`,
 **Why it is worth a shortcut:** The same review is useful before every commit and pull request, and a saved prompt checks the same points each time.
 
 **Tested with:** A trial `DELETE` route with planted mistakes. The command found the state kept in the route, the plain-text error, the missing tests and the missing docs. With no changes, it said so and stopped.
+
+## Hook: lint after edits
+
+**What it does:** After Claude edits or creates a `.js` file in this project, ESLint checks that file. Errors go back to Claude, so it can fix them straight away.
+
+**The three choices** (in `.claude/settings.json`):
+
+- **Event:** `PostToolUse`. The hook reacts, because a file can only be linted once the edit is made. It does not prevent or undo the edit.
+- **Matcher:** `Edit|Write`, the tools Claude normally uses to change files. Changes made through shell commands are not checked.
+- **Command:** `.claude/hooks/lint-edited-file.js`, run with Node so that it works on Windows, macOS and Linux.
+
+**What the result means:**
+
+- **Clean file, or not a `.js` file in the project:** Nothing is reported.
+- **ESLint errors:** The errors are sent to Claude. Warnings alone, such as unused variables, are not reported, which matches `npm run lint` passing on warnings.
+- **ESLint missing or broken:** The user sees a message, and work continues.
+
+**Setup:** Run `npm install` first, because the hook uses the project's own ESLint.
+
+**Tested with:** Claude wrote a file that called an undefined function, and the hook reported it. An edit that left the file clean gave no message.
