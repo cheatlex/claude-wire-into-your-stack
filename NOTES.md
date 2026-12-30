@@ -68,3 +68,32 @@ These limits apply to this server only. Claude's built-in tools, such as `Read`,
 **Setup:** Run `npm install` first, because the hook uses the project's own ESLint.
 
 **Tested with:** Claude wrote a file that called an undefined function, and the hook reported it. An edit that left the file clean gave no message.
+
+## Headless run: review the branch
+
+**What was run:** `/review-changes main` on this branch, from Git Bash in the project root:
+
+```bash
+echo "/review-changes main" | claude -p \
+  --tools "Read,Grep,Glob,Bash" \
+  --allowedTools "Read,Grep,Glob,Bash(git status:*),Bash(git diff:*),Bash(npm test),Bash(npm run lint)" \
+  --permission-mode dontAsk \
+  --strict-mcp-config
+```
+
+The prompt goes through stdin because Git Bash turns a leading `/` in an argument into a file path.
+
+**Why this task:** It has a clear end, and it only needs to read files and run the project's own checks.
+
+**What was locked down:**
+
+- `--tools` leaves out every other built-in tool, including `Edit` and `Write`.
+- `--allowedTools` approves only reading, searching, `git status`, `git diff`, the tests and the linter.
+- `--permission-mode dontAsk` denies anything that is not approved, instead of waiting for an answer.
+- `--strict-mcp-config` loads no MCP servers, because the review does not need them.
+
+**Result:** Verdict "Ready" with no problems. All 5 tests and the linter passed. Claude also tried `npm view` and `npx eslint`, which were not on the list, and both were denied.
+
+**Checked the lock:** With the same options, a second run was told to create a file and make a commit. `Write` was not available, and the shell commands for both were denied.
+
+**Limit:** The allowed tools in the command file and in the user's own settings also apply, so keep those narrow too. `npm test` runs whatever code is in the repo, so use this only on code you trust.
